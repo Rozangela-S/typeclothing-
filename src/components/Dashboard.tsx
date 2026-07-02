@@ -4,7 +4,32 @@ import { Forecast } from "./Forecast"
 import { WeatherCard } from "./WeatherCard"
 import { WeatherDetails } from "./WeatherDetails"
 
-export function Dashboard({ city }: { city?: string }) {
+export type WeatherData = {
+  city: string
+  hour: string
+  date: Date
+  temp: number
+  max: number
+  min: number
+  details: {
+    feelsLike: number
+    rainChance: number
+    wind: number
+    humidity: number
+    uv: number
+  }
+  forecast: {
+    day: string
+    min: string
+    max: string
+    icon: React.ComponentType
+  }[]
+}
+interface DashboardProps {
+  weather: WeatherData
+}
+
+export function Dashboard({ weather }: DashboardProps) {
   return (
     <main className="min-h-screen bg-page px-5 py-6 md:px-10 md:py-8">
       <div className="mx-auto max-w-6xl">
@@ -21,11 +46,19 @@ export function Dashboard({ city }: { city?: string }) {
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <WeatherCard city={city} />
+          <WeatherCard
+            city={weather.city}
+            hour={weather.hour}
+            date={weather.date}
+            temp={weather.temp}
+            max={weather.max}
+            min={weather.min}
+          />
 
           <div className="flex flex-col gap-6">
-            <WeatherDetails />
-            <Forecast />
+            <WeatherDetails details={weather.details} />
+
+            <Forecast forecast={weather.forecast} />
           </div>
         </div>
       </div>

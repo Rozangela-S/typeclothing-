@@ -1,6 +1,34 @@
 import { useState } from "react"
 import { Dashboard } from "./components/Dashboard"
 import { SearchPage } from "./components/SearchPage"
+import { CloudSun, Sun } from "lucide-react"
+
+
+import type { ComponentType } from "react"
+
+export type WeatherData = {
+  city: string
+  hour: string
+  date: Date
+  temp: number
+  max: number
+  min: number
+
+  details: {
+    feelsLike: number
+    rainChance: number
+    wind: number
+    humidity: number
+    uv: number
+  }
+
+  forecast: {
+    day: string
+    min: string
+    max: string
+    icon: ComponentType
+  }[]
+}
 
 type Screen = "search" | "results" | "loading" | "dashboard"
 
@@ -15,29 +43,81 @@ export default function App() {
   //variavel para saber qual tela prosseguir 
   const [screen, setScreen] = useState<Screen>("search")
   // variavel que seleciona a city
-  const [selectedCity, setSelectedCity] = useState<string | null>(null)
+  const [weather, setWeather] =
+  useState<WeatherData | null>(null)
   // varialvel do loading
   const [loading, setLoading] = useState(false)
 
   // Simula busca de dados do tempo (substituir por fetch real se quiser)
-  function fetchWeatherForCity(city: string) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve({ city, temp: 28, max: 32, min: 26 })
-      }, 800)
-    })
-  }
+  function fetchWeatherForCity(
+  city: string
+): Promise<WeatherData> {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        city,
+        hour: "21:38",
+        date: new Date(),
+        temp: 28,
+        max: 32,
+        min: 26,
 
-  async function handleRequestSearch(city: string) {
-    setLoading(true)
-    setScreen("loading")
+        details: {
+          feelsLike: 26,
+          rainChance: 0,
+          wind: 8,
+          humidity: 40,
+          uv: 5,
+        },
 
-    // busca simulada
-    await fetchWeatherForCity(city)
-    setSelectedCity(city)
-    setLoading(false)
-    setScreen("dashboard")
-  }
+        forecast: [
+          {
+            day: "Amanhã",
+            min: "26°C",
+            max: "32°C",
+            icon: CloudSun,
+          },
+          {
+            day: "Quarta",
+            min: "25°C",
+            max: "31°C",
+            icon: CloudSun,
+          },
+          {
+            day: "Quinta",
+            min: "24°C",
+            max: "30°C",
+            icon: Sun,
+          },
+          {
+            day: "Sexta",
+            min: "26°C",
+            max: "33°C",
+            icon: CloudSun,
+          },
+          {
+            day: "Sábado",
+            min: "27°C",
+            max: "34°C",
+            icon: Sun,
+          },
+        ],
+      })
+    }, 800)
+  })
+}
+
+ async function handleRequestSearch(city: string) {
+  setLoading(true)
+  setScreen("loading")
+
+  const data = await fetchWeatherForCity(city)
+
+  setWeather(data)
+
+  setLoading(false)
+  setScreen("dashboard")
+}
 
   return (
     <>
@@ -60,7 +140,11 @@ export default function App() {
       {screen === "search" && <SearchPage onRequestSearch={handleRequestSearch} />}
       {screen === "results" && <SearchPage mode="results" onRequestSearch={handleRequestSearch} />}
       {screen === "loading" && <SearchPage mode="loading" onRequestSearch={handleRequestSearch} />}
-      {screen === "dashboard" && <Dashboard city={selectedCity ?? undefined} />}
+        {screen === "dashboard" &&
+          weather && (
+            <Dashboard weather={weather} />
+          )
+        }
     </>
   )
 }

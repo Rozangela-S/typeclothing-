@@ -18,21 +18,17 @@ export function SearchPage({ mode = "default", onRequestSearch }: SearchPageProp
   const isResults = mode === "results"
   const isLoading = mode === "loading"
 
-  // estou pegando o valor do input
   const [valueInput, setValueInput] = useState('')
 
-  //estou fazendo uma filtragem nos dados e retornando dinamicamente com o input digitado
-  const filtered = cities.filter((item) => {
-    return item.city.toLowerCase().includes(valueInput.toLowerCase())
-  })
+  const filtered = cities.filter((city) => city.city.toLowerCase().includes(valueInput.toLowerCase()))
 
-  // habilito para pesquisar quando der o 'enter' 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      if (valueInput.trim()) onRequestSearch?.(valueInput)
+    if(e.key === 'Enter'){
+      onRequestSearch?.(valueInput)
     }
   }
-
+  
+ 
   return (
     <main className="bg-lines flex min-h-screen items-center justify-center px-6 py-10">
       <section className="w-full max-w-[700px] -translate-y-10 text-center">
@@ -74,3 +70,10 @@ export function SearchPage({ mode = "default", onRequestSearch }: SearchPageProp
     </main>
   )
 }
+
+// estou pegando o valor do input
+ 
+  //estou fazendo uma filtragem nos dados e retornando dinamicamente com o input digitado
+  
+
+  // habilito para pesquisar quando der o 'enter' 
